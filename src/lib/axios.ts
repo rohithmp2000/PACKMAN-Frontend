@@ -2,8 +2,7 @@ import axios, { type AxiosError } from "axios";
 import { clearAuthSession, getStoredToken } from "@/lib/auth";
 import type { ApiResponse } from "@/types/common_types";
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5050";
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
@@ -31,7 +30,7 @@ api.interceptors.response.use(
       }
     }
     return Promise.reject(error);
-  }
+  },
 );
 
 export function unwrapApiResponse<T>(payload: ApiResponse<T>): T {
@@ -55,6 +54,9 @@ export function extractApiError(error: unknown): string {
     if (data?.message) {
       return data.message;
     }
+    if (!axiosErr.response) {
+      return "Unable to connect to the server. Please ensure the backend API is running.";
+    }
     if (axiosErr.message) {
       return axiosErr.message;
     }
@@ -65,7 +67,9 @@ export function extractApiError(error: unknown): string {
   return "An unexpected error occurred.";
 }
 
-export function getImageUrl(imageUrl: string | null | undefined): string | null {
+export function getImageUrl(
+  imageUrl: string | null | undefined,
+): string | null {
   if (!imageUrl) return null;
   if (imageUrl.startsWith("http://") || imageUrl.startsWith("https://")) {
     return imageUrl;

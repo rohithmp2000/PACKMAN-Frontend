@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -9,9 +10,18 @@ import {
   type ProductRequestPayload,
 } from "@/api_service/product_api";
 import { queryKeys } from "@/constants/query-keys";
+import { getStoredToken } from "@/lib/auth";
 import { extractApiError } from "@/lib/axios";
 
+const emptySubscribe = () => () => {};
+
 export const useProduct = (params?: ProductQueryParams) => {
+  const hasToken = useSyncExternalStore(
+    emptySubscribe,
+    () => Boolean(getStoredToken()),
+    () => false
+  );
+
   return useQuery({
     queryKey: [
       queryKeys.products,
@@ -20,6 +30,7 @@ export const useProduct = (params?: ProductQueryParams) => {
       params?.activeOnly ?? false,
     ],
     queryFn: () => Product_GetAllAPI(params),
+    enabled: hasToken,
   });
 };
 

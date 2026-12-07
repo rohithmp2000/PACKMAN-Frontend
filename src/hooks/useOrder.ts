@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -7,21 +8,37 @@ import {
   type OrderItemPayload,
 } from "@/api_service/order_api";
 import { queryKeys } from "@/constants/query-keys";
+import { getStoredToken } from "@/lib/auth";
 import { extractApiError } from "@/lib/axios";
 import type { OrderHeader } from "@/types/order_types";
 
+const emptySubscribe = () => () => {};
+
 export const useOrder = () => {
+  const hasToken = useSyncExternalStore(
+    emptySubscribe,
+    () => Boolean(getStoredToken()),
+    () => false
+  );
+
   return useQuery({
     queryKey: [queryKeys.orders],
     queryFn: Order_GetAllAPI,
+    enabled: hasToken,
   });
 };
 
 export const useOrderById = (id: number | null) => {
+  const hasToken = useSyncExternalStore(
+    emptySubscribe,
+    () => Boolean(getStoredToken()),
+    () => false
+  );
+
   return useQuery({
     queryKey: [queryKeys.orders, id],
     queryFn: () => Order_GetByIdAPI(id!),
-    enabled: id !== null,
+    enabled: hasToken && id !== null,
   });
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   LockIcon,
@@ -22,7 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLoginMutation } from "@/hooks/useAuth";
 import { extractApiError } from "@/lib/axios";
-import { getStoredToken, setAuthSession } from "@/lib/auth";
+import { setAuthSession } from "@/lib/auth";
 import { loginSchema } from "@/schemas/auth-schema";
 
 export default function LoginPage() {
@@ -35,20 +35,22 @@ export default function LoginPage() {
   }>({});
   const [serverError, setServerError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (getStoredToken()) {
-      router.replace("/order");
-    }
-  }, [router]);
-
   const loginMutation = useLoginMutation({
     onSuccess: (data) => {
+      if (!data?.token) {
+        const msg = "Invalid login response from server.";
+        setServerError(msg);
+        toast.error(msg);
+        return;
+      }
       setAuthSession(data.token, data.user);
       toast.success(`Welcome back, ${data.user.fullName}!`);
       router.replace("/order");
     },
     onError: (err) => {
-      setServerError(extractApiError(err));
+      const msg = extractApiError(err);
+      setServerError(msg);
+      toast.error(msg);
     },
   });
 

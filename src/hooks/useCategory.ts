@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -8,12 +9,22 @@ import {
   type CategoryRequestPayload,
 } from "@/api_service/category_api";
 import { queryKeys } from "@/constants/query-keys";
+import { getStoredToken } from "@/lib/auth";
 import { extractApiError } from "@/lib/axios";
 
+const emptySubscribe = () => () => {};
+
 export const useCategory = (activeOnly = false) => {
+  const hasToken = useSyncExternalStore(
+    emptySubscribe,
+    () => Boolean(getStoredToken()),
+    () => false
+  );
+
   return useQuery({
     queryKey: [queryKeys.categories, activeOnly],
     queryFn: () => Category_GetAllAPI(activeOnly),
+    enabled: hasToken,
   });
 };
 

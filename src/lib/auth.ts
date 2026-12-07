@@ -5,7 +5,11 @@ const USER_KEY = "packman_auth_user";
 
 export function getStoredToken(): string | null {
   if (typeof window === "undefined") return null;
-  return localStorage.getItem(TOKEN_KEY);
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (!token || token === "undefined" || token === "null") {
+    return null;
+  }
+  return token;
 }
 
 export function getStoredUser(): User | null {
